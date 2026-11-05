@@ -13,6 +13,7 @@ import maraisaferreira.com.github.music_library_90s.dto.response.SongResponseDto
 import maraisaferreira.com.github.music_library_90s.exceptions.BadRequestException;
 import maraisaferreira.com.github.music_library_90s.exceptions.ResourceNotFoundException;
 import maraisaferreira.com.github.music_library_90s.integrationTests.AbstractIntegrationTest;
+import maraisaferreira.com.github.music_library_90s.model.Song;
 import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -88,8 +89,9 @@ class SongControllerJsonResponseTest extends AbstractIntegrationTest {
                 .contentType(MediaType.APPLICATION_JSON_VALUE)
                 .extract().body().as(SongResponseDto.class);
 
-        SongResponseDto expectedDto = new SongResponseDto(VALID_UUID, "Viva Forever",
-                1997, "Spice Girls", "Spiceworld", null, 9, null);
+        SongResponseDto expectedDto =
+                getDatabaseExpectedList().stream().filter(songDto -> songDto.id().equals(VALID_UUID))
+                        .toList().getFirst();
 
         assertNotNull(responseDto);
         assertEquals(expectedDto, responseDto);
@@ -148,7 +150,7 @@ class SongControllerJsonResponseTest extends AbstractIntegrationTest {
         var responseDto = given(specification)
                 .contentType(MediaType.APPLICATION_JSON_VALUE)
                 .body(new SaveNewSongRequestDto(
-                        "Wannabe", 1996, "Spice Girls", "Spice", 1))
+                        "Wannabe", 1996, "Spice Girls", "Spice", "https://youtu.be/gJLIiF15wjQ",1))
                 .when().post("/songs")
                 .then().statusCode(HttpStatus.CREATED.value())
                 .contentType(MediaType.APPLICATION_JSON_VALUE)
@@ -169,7 +171,7 @@ class SongControllerJsonResponseTest extends AbstractIntegrationTest {
         var ex = given(specification)
                 .contentType(MediaType.APPLICATION_JSON_VALUE)
                 .body(new SaveNewSongRequestDto(
-                        "Stop", 1997, "Spice Girls", "Spiceworld", 1))
+                        "Stop", 1997, "Spice Girls", "Spiceworld", "https://youtu.be/5JD6ejmlpa8", 1))
                 .when().post("/songs")
                 .then().statusCode(HttpStatus.BAD_REQUEST.value())
                 .contentType(MediaType.APPLICATION_JSON_VALUE)
@@ -200,14 +202,19 @@ class SongControllerJsonResponseTest extends AbstractIntegrationTest {
 
     private static List<SongResponseDto> getDatabaseExpectedList() {
         return List.of(
-                new SongResponseDto(UUID.fromString("e42b7c09-51af-46d3-8e78-9a2f64c1b507"), "2 Become 1", 1996,
-                        "Spice Girls", "Spice", null, 3, null),
+                new SongResponseDto(UUID.fromString("7f3a2c91-6b84-4d17-9e52-c8a41f6b203d"), "Viva Forever", 1997, "Spice Girls"
+                        , "Spiceworld",
+                        "https://youtu.be/3wkuqRFXNvI?list=RDgJLIiF15wjQ", null, 9, null),
                 new SongResponseDto(UUID.fromString("c19e5a74-2d63-48bf-a731-5f902ce84d16"), "Say You'll Be There", 1996,
-                        "Spice Girls", "Spice", null, 2, null),
+                        "Spice" +
+                        " Girls", "Spice",
+                        "https://youtu.be/9ro0FW9Qt-4", null, 2, null),
                 new SongResponseDto(UUID.fromString("a6d8f241-93bc-4e57-b0c6-17e529fa83d2"), "Stop", 1997, "Spice Girls",
-                        "Spiceworld", null, 2, null),
-                new SongResponseDto(UUID.fromString("7f3a2c91-6b84-4d17-9e52-c8a41f6b203d"), "Viva Forever", 1997,
-                        "Spice Girls", "Spiceworld", null, 9, null)
+                        "Spiceworld",
+                        "https://youtu.be/5JD6ejmlpa8", null, 2, null),
+                new SongResponseDto(UUID.fromString("e42b7c09-51af-46d3-8e78-9a2f64c1b507"), "2 Become 1", 1996, "Spice Girls",
+                        "Spice",
+                        "https://youtu.be/FA5jsa1lR9c?list=RDgJLIiF15wjQ", null, 3, null)
                 );
     }
 }

@@ -70,10 +70,10 @@ class SongServiceTest {
         SongResponseDto responseDto = songService.findSongById(uuid);
 
         assertNotNull(responseDto);
-        assertEquals("Stop", responseDto.name());
-        assertEquals(1997, responseDto.release());
-        assertEquals("Spice Girls", responseDto.artist());
-        assertEquals("Spiceworld", responseDto.album());
+        assertEquals("Song", responseDto.name());
+        assertEquals(1994, responseDto.release());
+        assertEquals("Artist", responseDto.artist());
+        assertEquals("Album", responseDto.album());
         assertEquals((short) 2, responseDto.track());
     }
 
@@ -95,13 +95,13 @@ class SongServiceTest {
     void findSongByArtistTest() {
         Pageable pageable = PageRequest.of(0, 2);
         List<Song> songList = List.of(
-                new Song(UUID.randomUUID(), "Stop", 1997, "Spice Girls", "Spiceworld", 2),
-                new Song(UUID.randomUUID(), "Wannabe", 1996, "Spice Girls", "Spice", 1));
+                new Song(UUID.randomUUID(), "Song_1", 1994, "Artist", "Album", "video url", null, 2, null),
+                new Song(UUID.randomUUID(), "Song_2", 1994, "Artist", "Album", "video url", null, 1, null));
         Page<Song> songPage = new PageImpl<>(songList, pageable, pageable.getPageSize());
-        when(songRepository.findSongByArtist("Spice Girls", pageable))
+        when(songRepository.findSongByArtist("Artist", pageable))
                 .thenReturn(songPage);
 
-        PageResponseDto<SongResponseDto> responseDtoPage = songService.findSongsByArtist("Spice Girls", pageable);
+        PageResponseDto<SongResponseDto> responseDtoPage = songService.findSongsByArtist("Artist", pageable);
 
         assertNotNull(responseDtoPage);
         assertEquals(songList.size(), responseDtoPage.content().size());
@@ -114,13 +114,13 @@ class SongServiceTest {
     void findSongByAlbumTest() {
         Pageable pageable = PageRequest.of(0, 2);
         List<Song> songList = List.of(
-                new Song(UUID.randomUUID(), "Stop", 1997, "Spice Girls", "Spiceworld", 2),
-                new Song(UUID.randomUUID(), "Viva Forever", 1997, "Spice Girls", "Spiceworld", 9));
+                new Song(UUID.randomUUID(), "Song_1", 1994, "Artist", "Album", "video url", null, 2, null),
+                new Song(UUID.randomUUID(), "Song_2", 1994, "Artist", "Album", "video url", null, 9, null));
         Page<Song> songPage = new PageImpl<>(songList, pageable, pageable.getPageSize());
-        when(songRepository.findSongByAlbum("Spiceworld", pageable))
+        when(songRepository.findSongByAlbum("Album", pageable))
                 .thenReturn(songPage);
 
-        PageResponseDto<SongResponseDto> responseDtoPage = songService.findSongsByAlbum("Spiceworld", pageable);
+        PageResponseDto<SongResponseDto> responseDtoPage = songService.findSongsByAlbum("Album", pageable);
 
         assertNotNull(responseDtoPage);
         assertEquals(songList.size(), responseDtoPage.content().size());
@@ -137,23 +137,25 @@ class SongServiceTest {
         when(songRepository.save(getSingleSong())).thenReturn(saved);
 
         SongResponseDto responseDto = songService.saveNewSong(new SaveNewSongRequestDto(
-                "Stop", 1997, "Spice Girls", "Spiceworld", 2));
+                "Song", 1994, "Artist", "Album", "video url", 2));
 
         assertNotNull(responseDto);
         assertEquals(uuid, responseDto.id());
-        assertEquals("Stop", responseDto.name());
-        assertEquals(1997, responseDto.release());
-        assertEquals("Spice Girls", responseDto.artist());
-        assertEquals("Spiceworld", responseDto.album());
+        assertEquals("Song", responseDto.name());
+        assertEquals(1994, responseDto.release());
+        assertEquals("Artist", responseDto.artist());
+        assertEquals("Album", responseDto.album());
+        assertEquals("video url", responseDto.videoUrl());
         assertEquals(2, responseDto.track());
     }
 
     @Test
     void saveNewSongExceptionTest(){
-        when(songRepository.existsByNameAndAlbum("Stop", "Spiceworld")).thenReturn(true);
+        when(songRepository.existsByNameAndAlbum("Song", "Album")).thenReturn(true);
 
         Exception ex = assertThrows(BadRequestException.class, () -> {
-            songService.saveNewSong(new SaveNewSongRequestDto("Stop", 1997, "Spice Girls", "Spiceworld", 2));
+            songService.saveNewSong(new SaveNewSongRequestDto("Song", 1994, "Artist", "Album", "video url",
+                    2));
         });
 
         assertInstanceOf(BadRequestException.class, ex);
@@ -192,10 +194,11 @@ class SongServiceTest {
 
     private Song getSingleSong(){
         return new Song(
-                "Stop",
-                1997,
-                "Spice Girls",
-                "Spiceworld",
+                "Song",
+                1994,
+                "Artist",
+                "Album",
+                "video url",
                 2);
     }
 
@@ -205,11 +208,12 @@ class SongServiceTest {
         for (int i = 0; i < 4; i++) {
             int number = i + 1;
             songList.add(new Song(
-                    "Stop_" + number,
-                    1997,
-                    "Spice Girls",
-                    "Spiceworld",
-                    2)
+                    "Song_" + number,
+                    1994,
+                    "Artist",
+                    "Album",
+                    "video url",
+                    number)
             );
         }
 
