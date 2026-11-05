@@ -70,6 +70,7 @@ public class SongService {
                 requestDto.releaseYear(),
                 requestDto.artist(),
                 requestDto.album(),
+                requestDto.videoUrl(),
                 requestDto.track()
                 );
 

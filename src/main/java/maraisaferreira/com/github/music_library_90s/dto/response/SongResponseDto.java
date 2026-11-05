@@ -10,6 +10,7 @@ public record SongResponseDto(
         Integer release,
         String artist,
         String album,
+        String videoUrl,
         String coverAlbumUrl,
         Integer track,
         String lyrics
@@ -21,6 +22,7 @@ public record SongResponseDto(
                 song.getRelease_year(),
                 song.getArtist(),
                 song.getAlbum(),
+                song.getVideoUrl(),
                 song.getCoverAlbumUrl(),
                 song.getTrack(),
                 song.getLyrics()

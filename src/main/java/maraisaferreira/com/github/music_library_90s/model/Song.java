@@ -9,6 +9,7 @@ import maraisaferreira.com.github.music_library_90s.contants.GlobalMessages;
 import java.util.UUID;
 
 @NoArgsConstructor
+@AllArgsConstructor
 @Getter
 @Setter
 @EqualsAndHashCode(of = {"name", "album"})
@@ -38,6 +39,9 @@ public class Song {
     @Column(nullable = false, length = 150)
     private String album;
 
+    @Column(nullable = false, length = 500)
+    private String videoUrl;
+
     @Column(length = 500)
     private String coverAlbumUrl;
 
@@ -48,21 +52,12 @@ public class Song {
     @Column(columnDefinition = "TEXT")
     private String lyrics;
 
-    public Song(UUID id, String name, Integer release_year, String artist,
-                String album, Integer track) {
-        this.id = id;
+    public Song(String name, Integer release_year, String artist, String album, String videoUrl, Integer track) {
         this.name = name;
         this.release_year = release_year;
         this.artist = artist;
         this.album = album;
-        this.track = track;
-    }
-
-    public Song(String name, Integer release_year, String artist, String album, Integer track) {
-        this.name = name;
-        this.release_year = release_year;
-        this.artist = artist;
-        this.album = album;
+        this.videoUrl = videoUrl;
         this.track = track;
     }
 }

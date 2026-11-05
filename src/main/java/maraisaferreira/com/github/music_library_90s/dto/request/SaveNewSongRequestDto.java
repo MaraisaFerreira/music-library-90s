@@ -21,6 +21,9 @@ public record SaveNewSongRequestDto(
         @NotBlank(message = GlobalMessages.NOT_BLANK_FIELD)
         String album,
 
+        @NotBlank(message = GlobalMessages.NOT_BLANK_FIELD)
+        String videoUrl,
+
         @Min(value = 1, message = GlobalMessages.LOWEST_TRACK_VALUE)
         @NotNull(message = GlobalMessages.NOT_NULL_FIELD)
         Integer track
