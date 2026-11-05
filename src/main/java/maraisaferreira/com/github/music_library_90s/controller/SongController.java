@@ -39,7 +39,7 @@ public class SongController {
     @GetMapping("/album/{album}")
     public ResponseEntity<PageResponseDto<SongResponseDto>> findSongsByAlbum(
             @PathVariable String album,
-            @PageableDefault(sort = {"name"}) Pageable pageable
+            @PageableDefault(sort = {"artist"}) Pageable pageable
     ) {
         return ResponseEntity.ok(songService.findSongsByAlbum(album, pageable));
     }
