@@ -58,13 +58,13 @@ public class SongService {
 
     @Transactional
     public SongResponseDto saveNewSong(SaveNewSongRequestDto requestDto) {
+        if (!requestDto.videoUrl().startsWith("https://youtu.be/")){
+            throw new BadRequestException(GlobalMessages.ONLY_YT_VIDEOS);
+        }
+
         boolean alreadyExist  = songRepository.existsByNameAndAlbum(requestDto.name(), requestDto.album());
         if (alreadyExist) {
             throw new BadRequestException(GlobalMessages.RESOURCE_ALREADY_EXIST);
-        }
-
-        if (!requestDto.videoUrl().startsWith("https://youtu.be/")){
-            throw new BadRequestException(GlobalMessages.ONLY_YT_VIDEOS);
         }
 
         songRepository.findByVideoUrl(requestDto.videoUrl())

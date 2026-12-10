@@ -84,7 +84,6 @@ class SongServiceTest {
             songService.findSongById(uuidTest);
         });
 
-        assertInstanceOf(ResourceNotFoundException.class, ex);
         assertEquals(GlobalMessages.RESOURCE_NOT_FOUND + UUID_STR, ex.getMessage());
 
         verify(songRepository, times(1)).findById(any());
@@ -136,8 +135,7 @@ class SongServiceTest {
         saved.setId(uuid);
         when(songRepository.save(getSingleSong())).thenReturn(saved);
 
-        SongResponseDto responseDto = songService.saveNewSong(new SaveNewSongRequestDto(
-                "Song", 1994, "Artist", "Album", "video url", 2));
+        SongResponseDto responseDto = songService.saveNewSong(getSaveRequest());
 
         assertNotNull(responseDto);
         assertEquals(uuid, responseDto.id());
@@ -145,17 +143,16 @@ class SongServiceTest {
         assertEquals(1994, responseDto.release());
         assertEquals("Artist", responseDto.artist());
         assertEquals("Album", responseDto.album());
-        assertEquals("video url", responseDto.videoUrl());
+        assertEquals("https://youtu.be/video", responseDto.videoUrl());
         assertEquals(2, responseDto.track());
     }
 
     @Test
-    void saveNewSongExceptionTest(){
+    void saveNewSongAlreadyExistExceptionTest() {
         when(songRepository.existsByNameAndAlbum("Song", "Album")).thenReturn(true);
 
         Exception ex = assertThrows(BadRequestException.class, () -> {
-            songService.saveNewSong(new SaveNewSongRequestDto("Song", 1994, "Artist", "Album", "video url",
-                    2));
+            songService.saveNewSong(getSaveRequest());
         });
 
         assertInstanceOf(BadRequestException.class, ex);
@@ -164,6 +161,42 @@ class SongServiceTest {
         verify(songRepository, times(1))
                 .existsByNameAndAlbum(anyString(), anyString());
         verifyNoMoreInteractions(songRepository);
+    }
+
+    @Test
+    void saveNewSongURLExistsExceptionTest() {
+
+        when(songRepository.findByVideoUrl(getSaveRequest().videoUrl()))
+                .thenReturn(Optional.of(getSingleSong()));
+
+        Exception ex = assertThrows(BadRequestException.class, () -> {
+            songService.saveNewSong(getSaveRequest());
+        });
+
+        assertEquals(GlobalMessages.URL_ALREADY_TAKEN, ex.getMessage());
+
+        verify(songRepository, times(1))
+                .existsByNameAndAlbum(anyString(), anyString());
+
+        verify(songRepository, times(1))
+                .findByVideoUrl(anyString());
+        verifyNoMoreInteractions(songRepository);
+    }
+
+    @Test
+    void saveNewSongInvalidURLExceptionTest() {
+        String url = "https://other_url";
+        var newSongReq = new SaveNewSongRequestDto(
+                "Song", 1994, "Artist", "Album", url, 1
+        );
+
+        Exception ex = assertThrows(BadRequestException.class, () -> {
+            songService.saveNewSong(newSongReq);
+        });
+
+        assertEquals(GlobalMessages.ONLY_YT_VIDEOS, ex.getMessage());
+
+        verifyNoInteractions(songRepository);
     }
 
     @Test
@@ -185,7 +218,6 @@ class SongServiceTest {
             songService.findSongById(uuidTest);
         });
 
-        assertInstanceOf(ResourceNotFoundException.class, ex);
         assertEquals(GlobalMessages.RESOURCE_NOT_FOUND + UUID_STR, ex.getMessage());
 
         verify(songRepository, times(1)).findById(any());
@@ -198,8 +230,20 @@ class SongServiceTest {
                 1994,
                 "Artist",
                 "Album",
-                "video url",
+                "https://youtu.be/video",
                 2);
+    }
+
+    private SaveNewSongRequestDto getSaveRequest() {
+        return new SaveNewSongRequestDto(
+                "Song",
+                1994,
+                "Artist",
+                "Album",
+                "https://youtu.be/video",
+                2
+        );
+
     }
 
     private List<Song> getSongList() {
@@ -212,7 +256,7 @@ class SongServiceTest {
                     1994,
                     "Artist",
                     "Album",
-                    "video url",
+                    "https://youtu.be/video_" + number,
                     number)
             );
         }
