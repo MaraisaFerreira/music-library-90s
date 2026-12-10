@@ -14,4 +14,4 @@ INSERT INTO songs (name, release_year, artist, album, track, video_url) VALUES
      ('I Want It That Way', 1999, 'Backstreet Boys', 'Millennium', 1, 'https://youtu.be/4fndeDfaWCg'),
      ('I Want You Back', 1997, 'N''Sync', 'N''Sync', 1, 'https://youtu.be/is6gtilerPk'),
      ('Bye Bye Bye', 1999, 'N''Sync', 'No Strings Attached', 1, 'https://youtu.be/Eo-KmOd3i7s'),
-     ('What''s Up', 1992, '4 Non Blondes', 'Bigger, Better, Faster, More!', 3,'https://youtu.be/6NXnxTNIWkc'),
+     ('What''s Up', 1992, '4 Non Blondes', 'Bigger, Better, Faster, More!', 3,'https://youtu.be/6NXnxTNIWkc');
