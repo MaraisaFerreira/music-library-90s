@@ -12,6 +12,8 @@ public final class GlobalMessages {
     public static final String LOWEST_TRACK_VALUE = "The lowest value allowed is 0.";
     public static final String BIGGER_TRACK_VALUE = "The bigger value allowed is 255.";
     public static final String RESOURCE_ALREADY_EXIST = "This song already exist on database.";
+    public static final String ONLY_YT_VIDEOS = "Sorry, only YouTube videos are allowed.";
+    public static final String URL_ALREADY_TAKEN = "This video URL is already saved to another video. A video URL must be unique.";
 
     private GlobalMessages() {
     }

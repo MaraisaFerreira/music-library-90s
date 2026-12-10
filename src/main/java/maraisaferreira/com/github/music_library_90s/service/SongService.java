@@ -63,6 +63,15 @@ public class SongService {
             throw new BadRequestException(GlobalMessages.RESOURCE_ALREADY_EXIST);
         }
 
+        if (!requestDto.videoUrl().startsWith("https://youtu.be/")){
+            throw new BadRequestException(GlobalMessages.ONLY_YT_VIDEOS);
+        }
+
+        songRepository.findByVideoUrl(requestDto.videoUrl())
+                .ifPresent(pres -> {
+                    throw new BadRequestException(GlobalMessages.URL_ALREADY_TAKEN);
+                });
+
         String lyric = getLyric(requestDto.name(), requestDto.artist(), requestDto.album());
 
         Song toSave = new Song(
