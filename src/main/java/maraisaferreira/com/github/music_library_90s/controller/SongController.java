@@ -3,6 +3,7 @@ package maraisaferreira.com.github.music_library_90s.controller;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import maraisaferreira.com.github.music_library_90s.dto.request.SaveNewSongRequestDto;
+import maraisaferreira.com.github.music_library_90s.dto.request.UpdateSongNameRequestDto;
 import maraisaferreira.com.github.music_library_90s.dto.response.PageResponseDto;
 import maraisaferreira.com.github.music_library_90s.dto.response.SongResponseDto;
 import maraisaferreira.com.github.music_library_90s.service.SongService;
@@ -52,6 +53,14 @@ public class SongController {
     @PostMapping
     public ResponseEntity<SongResponseDto> saveNewSong(@Valid @RequestBody SaveNewSongRequestDto requestDto){
         return ResponseEntity.status(HttpStatus.CREATED).body(songService.saveNewSong(requestDto));
+    }
+
+    @PatchMapping("/update-name/{id}")
+    public ResponseEntity<SongResponseDto> updateSOngName(
+            @PathVariable UUID id,
+            @Valid @RequestBody UpdateSongNameRequestDto dto
+    ) {
+        return ResponseEntity.ok(songService.updateSongName(id, dto));
     }
 
     @DeleteMapping("/{id}")

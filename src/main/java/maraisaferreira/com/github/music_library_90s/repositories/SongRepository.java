@@ -14,4 +14,5 @@ public interface SongRepository extends JpaRepository<Song, UUID> {
     Page<Song> findSongByArtist(String artist, Pageable pageable);
     Page<Song> findSongByAlbum(String album, Pageable pageable);
     Optional<Song> findByVideoUrl(String url);
+    Optional<Song> findByNameAndAlbum(String name, String album);
 }

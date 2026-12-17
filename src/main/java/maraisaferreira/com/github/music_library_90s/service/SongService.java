@@ -1,7 +1,9 @@
 package maraisaferreira.com.github.music_library_90s.service;
 
+import jakarta.validation.constraints.NotBlank;
 import maraisaferreira.com.github.music_library_90s.contants.GlobalMessages;
 import maraisaferreira.com.github.music_library_90s.dto.request.SaveNewSongRequestDto;
+import maraisaferreira.com.github.music_library_90s.dto.request.UpdateSongNameRequestDto;
 import maraisaferreira.com.github.music_library_90s.dto.response.LrclibResponseDto;
 import maraisaferreira.com.github.music_library_90s.dto.response.PageResponseDto;
 import maraisaferreira.com.github.music_library_90s.dto.response.SongResponseDto;
@@ -87,6 +89,27 @@ public class SongService {
 
         Song saved = songRepository.save(toSave);
         return new SongResponseDto(saved);
+    }
+
+    @Transactional
+    public SongResponseDto updateSongName(UUID id, UpdateSongNameRequestDto dto){
+        Song song = songRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException(GlobalMessages.RESOURCE_NOT_FOUND
+                        +": " + id));
+
+        validateUpdate(id, dto.name(), song.getAlbum());
+
+        song.setName(dto.name());
+
+        return new SongResponseDto(song);
+    }
+
+    private void validateUpdate(UUID id, String name, String album) {
+        songRepository.findByNameAndAlbum(name, album)
+                .filter(song -> !song.getId().equals(id))
+                .ifPresent(found -> {
+                    throw new BadRequestException(GlobalMessages.RESOURCE_ALREADY_EXIST);
+                });
     }
 
     @Transactional
