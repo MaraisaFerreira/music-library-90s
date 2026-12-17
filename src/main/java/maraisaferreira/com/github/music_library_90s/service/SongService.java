@@ -1,11 +1,7 @@
 package maraisaferreira.com.github.music_library_90s.service;
 
-import jakarta.validation.constraints.NotBlank;
 import maraisaferreira.com.github.music_library_90s.contants.GlobalMessages;
-import maraisaferreira.com.github.music_library_90s.dto.request.SaveNewSongRequestDto;
-import maraisaferreira.com.github.music_library_90s.dto.request.UpdateSongAlbumRequestDto;
-import maraisaferreira.com.github.music_library_90s.dto.request.UpdateSongArtistRequestDto;
-import maraisaferreira.com.github.music_library_90s.dto.request.UpdateSongNameRequestDto;
+import maraisaferreira.com.github.music_library_90s.dto.request.*;
 import maraisaferreira.com.github.music_library_90s.dto.response.LrclibResponseDto;
 import maraisaferreira.com.github.music_library_90s.dto.response.PageResponseDto;
 import maraisaferreira.com.github.music_library_90s.dto.response.SongResponseDto;
@@ -126,6 +122,17 @@ public class SongService {
                         +": " + id));
 
         song.setArtist(dto.artist());
+
+        return new SongResponseDto(song);
+    }
+
+    @Transactional
+    public SongResponseDto updateSongReleaseYear(UUID id, UpdateSongReleaseYearRequestDto dto) {
+        Song song = songRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException(GlobalMessages.RESOURCE_NOT_FOUND
+                        +": " + id));
+
+        song.setRelease_year(dto.release());
 
         return new SongResponseDto(song);
     }

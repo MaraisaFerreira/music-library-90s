@@ -2,10 +2,7 @@ package maraisaferreira.com.github.music_library_90s.controller;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import maraisaferreira.com.github.music_library_90s.dto.request.SaveNewSongRequestDto;
-import maraisaferreira.com.github.music_library_90s.dto.request.UpdateSongAlbumRequestDto;
-import maraisaferreira.com.github.music_library_90s.dto.request.UpdateSongArtistRequestDto;
-import maraisaferreira.com.github.music_library_90s.dto.request.UpdateSongNameRequestDto;
+import maraisaferreira.com.github.music_library_90s.dto.request.*;
 import maraisaferreira.com.github.music_library_90s.dto.response.PageResponseDto;
 import maraisaferreira.com.github.music_library_90s.dto.response.SongResponseDto;
 import maraisaferreira.com.github.music_library_90s.service.SongService;
@@ -79,6 +76,14 @@ public class SongController {
             @Valid @RequestBody UpdateSongArtistRequestDto dto
     ) {
         return ResponseEntity.ok(songService.updateSongArtist(id, dto));
+    }
+
+    @PatchMapping("/update-release-year/{id}")
+    public ResponseEntity<SongResponseDto> updateSongReleaseYear(
+            @PathVariable UUID id,
+            @Valid @RequestBody UpdateSongReleaseYearRequestDto dto
+    ) {
+        return ResponseEntity.ok(songService.updateSongReleaseYear(id, dto));
     }
 
     @DeleteMapping("/{id}")
