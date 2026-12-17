@@ -5,6 +5,7 @@ import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import lombok.*;
 import maraisaferreira.com.github.music_library_90s.contants.GlobalMessages;
+import maraisaferreira.com.github.music_library_90s.contants.IntConstantValues;
 
 import java.util.UUID;
 
@@ -28,8 +29,8 @@ public class Song {
     @Column(nullable = false, length = 150)
     private String name;
 
-    @Min(value = 1990, message = GlobalMessages.LOWEST_YEAR_ALLOWED)
-    @Max(value = 1999, message = GlobalMessages.BIGGER_YEAR_ALLOWED)
+    @Min(value = IntConstantValues.RELEASE_YEAR_MIN, message = GlobalMessages.RELEASE_YEAR)
+    @Max(value = IntConstantValues.RELEASE_YEAR_MAX, message = GlobalMessages.RELEASE_YEAR)
     @Column(nullable = false)
     private Integer release_year;
 
@@ -45,8 +46,8 @@ public class Song {
     @Column(length = 500)
     private String coverAlbumUrl;
 
-    @Min(value = 0, message = GlobalMessages.LOWEST_TRACK_VALUE)
-    @Max(value = 255, message = GlobalMessages.BIGGER_TRACK_VALUE)
+    @Min(value = IntConstantValues.TRACK_NUMBER_MIN, message = GlobalMessages.TRACK_NUMBER)
+    @Max(value = IntConstantValues.TRACK_NUMBER_MAX, message = GlobalMessages.TRACK_NUMBER)
     private Integer track;
 
     @Column(columnDefinition = "TEXT")
