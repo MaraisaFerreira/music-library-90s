@@ -86,6 +86,14 @@ public class SongController {
         return ResponseEntity.ok(songService.updateSongReleaseYear(id, dto));
     }
 
+    @PatchMapping("/update-track/{id}")
+    public ResponseEntity<SongResponseDto> updateSongTrack(
+            @PathVariable UUID id,
+            @Valid @RequestBody UpdateSongTrackRequestDto dto
+    ) {
+        return ResponseEntity.ok(songService.updateSongTrack(id, dto));
+    }
+
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteSong(@PathVariable UUID id){
         songService.deleteSong(id);

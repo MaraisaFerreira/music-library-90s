@@ -138,6 +138,17 @@ public class SongService {
     }
 
     @Transactional
+    public SongResponseDto updateSongTrack(UUID id, UpdateSongTrackRequestDto dto) {
+        Song song = songRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException(GlobalMessages.RESOURCE_NOT_FOUND
+                        +": " + id));
+
+        song.setTrack(dto.track());
+
+        return new SongResponseDto(song);
+    }
+
+    @Transactional
     public void deleteSong(UUID id) {
         Song song = songRepository.findById(id)
                 .orElseThrow(() ->
