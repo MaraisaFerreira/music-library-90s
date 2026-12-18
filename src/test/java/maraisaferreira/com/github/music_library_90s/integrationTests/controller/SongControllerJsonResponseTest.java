@@ -7,10 +7,7 @@ import io.restassured.filter.log.RequestLoggingFilter;
 import io.restassured.filter.log.ResponseLoggingFilter;
 import io.restassured.specification.RequestSpecification;
 import maraisaferreira.com.github.music_library_90s.contants.GlobalMessages;
-import maraisaferreira.com.github.music_library_90s.dto.request.SaveNewSongRequestDto;
-import maraisaferreira.com.github.music_library_90s.dto.request.UpdateSongAlbumRequestDto;
-import maraisaferreira.com.github.music_library_90s.dto.request.UpdateSongArtistRequestDto;
-import maraisaferreira.com.github.music_library_90s.dto.request.UpdateSongNameRequestDto;
+import maraisaferreira.com.github.music_library_90s.dto.request.*;
 import maraisaferreira.com.github.music_library_90s.dto.response.PageResponseDto;
 import maraisaferreira.com.github.music_library_90s.dto.response.SongResponseDto;
 import maraisaferreira.com.github.music_library_90s.exceptions.BadRequestException;
@@ -386,6 +383,44 @@ class SongControllerJsonResponseTest extends AbstractIntegrationTest {
                 ex.getMessage());
     }
 
+    @Test
+    void updateSongReleaseYearTest() {
+        var requestBody = new UpdateSongReleaseYearRequestDto(1998);
+
+        SongResponseDto responseDto = given(specification)
+                .contentType(MediaType.APPLICATION_JSON_VALUE)
+                .body(requestBody)
+                .when().patch("/songs/update-release-year/" + VALID_UUID)
+                .then().statusCode(HttpStatus.OK.value())
+                .contentType(MediaType.APPLICATION_JSON_VALUE)
+                .extract().body().as(SongResponseDto.class);
+
+        assertNotNull(responseDto);
+        assertNotNull(responseDto.id());
+        assertEquals("Viva Forever", responseDto.name());
+        assertEquals("Spice Girls", responseDto.artist());
+        assertEquals("Spiceworld", responseDto.album());
+        assertEquals("https://youtu.be/3wkuqRFXNvI?list=RDgJLIiF15wjQ", responseDto.videoUrl());
+        assertEquals(1998, responseDto.release());
+        assertEquals(9, responseDto.track());
+    }
+
+    @Test
+    void updateSongReleaseYearIDNotFoundTest() {
+        var requestBody = new UpdateSongReleaseYearRequestDto(1998);
+
+        Exception ex = given(specification)
+                .contentType(MediaType.APPLICATION_JSON_VALUE)
+                .body(requestBody)
+                .when().patch("/songs/update-release-year/" + INVALID_UUID)
+                .then().statusCode(HttpStatus.NOT_FOUND.value())
+                .contentType(MediaType.APPLICATION_JSON_VALUE)
+                .extract().body().as(ResourceNotFoundException.class);
+
+        assertNotNull(ex);
+        assertEquals(GlobalMessages.RESOURCE_NOT_FOUND + ": " + INVALID_UUID,
+                ex.getMessage());
+    }
     @Test
     void deleteSongTest() {
 
