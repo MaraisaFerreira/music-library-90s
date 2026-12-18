@@ -3,6 +3,7 @@ package maraisaferreira.com.github.music_library_90s.unitTests.service;
 import maraisaferreira.com.github.music_library_90s.contants.GlobalMessages;
 import maraisaferreira.com.github.music_library_90s.dto.request.SaveNewSongRequestDto;
 import maraisaferreira.com.github.music_library_90s.dto.request.UpdateSongAlbumRequestDto;
+import maraisaferreira.com.github.music_library_90s.dto.request.UpdateSongArtistRequestDto;
 import maraisaferreira.com.github.music_library_90s.dto.request.UpdateSongNameRequestDto;
 import maraisaferreira.com.github.music_library_90s.dto.response.PageResponseDto;
 import maraisaferreira.com.github.music_library_90s.dto.response.SongResponseDto;
@@ -228,6 +229,7 @@ class SongServiceTest {
         verify(songRepository, times(1)).findById(any());
         verify(songRepository, times(1))
                 .findByNameAndAlbum(any(), any());
+        verifyNoMoreInteractions(songRepository);
 
     }
 
@@ -305,6 +307,7 @@ class SongServiceTest {
         verify(songRepository, times(1)).findById(any());
         verify(songRepository, times(1))
                 .findByNameAndAlbum(any(), any());
+        verifyNoMoreInteractions(songRepository);
 
     }
 
@@ -351,6 +354,51 @@ class SongServiceTest {
         verify(songRepository, times(1)).findById(any());
         verify(songRepository, times(1))
                 .findByNameAndAlbum(any(), any());
+        verifyNoMoreInteractions(songRepository);
+
+    }
+
+    @Test
+    void updateSongArtistTest() {
+        var updateDto = new UpdateSongArtistRequestDto("Artist 2");
+        Song saved = getSingleSong();
+        UUID id = UUID.fromString(UUID_STR);
+        saved.setId(id);
+
+        when(songRepository.findById(id))
+                .thenReturn(Optional.of(saved));
+
+        SongResponseDto responseDto = songService.updateSongArtist(id, updateDto);
+
+        assertNotNull(responseDto);
+        assertEquals(id, saved.getId());
+        assertEquals("Song", saved.getName());
+        assertEquals(1994, saved.getRelease_year());
+        assertEquals("Artist 2", saved.getArtist());
+        assertEquals("Album", saved.getAlbum());
+        assertEquals("https://youtu.be/video", saved.getVideoUrl());
+        assertEquals(2, saved.getTrack());
+
+        verify(songRepository, times(1)).findById(any());
+        verifyNoMoreInteractions(songRepository);
+    }
+
+    @Test
+    void updateSongArtistIDNoFoundTest() {
+        var updateDto = new UpdateSongArtistRequestDto("Artist 2");
+        UUID id = UUID.fromString(UUID_STR);
+
+        when(songRepository.findById(id))
+                .thenReturn(Optional.empty());
+
+        Exception ex = assertThrows(ResourceNotFoundException.class, () -> {
+            songService.updateSongArtist(id, updateDto);
+        });
+
+        assertNotNull(ex);
+        assertEquals(GlobalMessages.RESOURCE_NOT_FOUND + ": "
+                + id, ex.getMessage());
+        verify(songRepository, times(1)).findById(any());
         verifyNoMoreInteractions(songRepository);
 
     }
