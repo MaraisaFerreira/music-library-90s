@@ -8,6 +8,7 @@ import io.restassured.filter.log.ResponseLoggingFilter;
 import io.restassured.specification.RequestSpecification;
 import maraisaferreira.com.github.music_library_90s.contants.GlobalMessages;
 import maraisaferreira.com.github.music_library_90s.dto.request.SaveNewSongRequestDto;
+import maraisaferreira.com.github.music_library_90s.dto.request.UpdateSongAlbumRequestDto;
 import maraisaferreira.com.github.music_library_90s.dto.request.UpdateSongNameRequestDto;
 import maraisaferreira.com.github.music_library_90s.dto.response.PageResponseDto;
 import maraisaferreira.com.github.music_library_90s.dto.response.SongResponseDto;
@@ -273,6 +274,69 @@ class SongControllerJsonResponseTest extends AbstractIntegrationTest {
                 .contentType(MediaType.APPLICATION_JSON_VALUE)
                 .body(requestBody)
                 .when().patch("/songs/update-name/" + INVALID_UUID)
+                .then().statusCode(HttpStatus.NOT_FOUND.value())
+                .contentType(MediaType.APPLICATION_JSON_VALUE)
+                .extract().body().as(ResourceNotFoundException.class);
+
+        assertNotNull(ex);
+        assertEquals(GlobalMessages.RESOURCE_NOT_FOUND + ": " + INVALID_UUID,
+                ex.getMessage());
+    }
+
+    @Test
+    void updateSongAlbumTest() {
+        var requestBody = new UpdateSongAlbumRequestDto("Forever");
+
+        SongResponseDto responseDto = given(specification)
+                .contentType(MediaType.APPLICATION_JSON_VALUE)
+                .body(requestBody)
+                .when().patch("/songs/update-album/" + VALID_UUID)
+                .then().statusCode(HttpStatus.OK.value())
+                .contentType(MediaType.APPLICATION_JSON_VALUE)
+                .extract().body().as(SongResponseDto.class);
+
+        assertNotNull(responseDto);
+        assertNotNull(responseDto.id());
+        assertEquals("Viva Forever", responseDto.name());
+        assertEquals("Spice Girls", responseDto.artist());
+        assertEquals("Forever", responseDto.album());
+        assertEquals("https://youtu.be/3wkuqRFXNvI?list=RDgJLIiF15wjQ", responseDto.videoUrl());
+        assertEquals(1997, responseDto.release());
+        assertEquals(9, responseDto.track());
+    }
+
+    @Test
+    void updateSongInvalidAlbumTest() {
+        given(specification)
+                .contentType(MediaType.APPLICATION_JSON_VALUE)
+                .body(new UpdateSongNameRequestDto("Viva Forever"))
+                .when().patch("/songs/update-name/" + "c19e5a74-2d63-48bf-a731-5f902ce84d16")
+                .then().statusCode(HttpStatus.OK.value())
+                .contentType(MediaType.APPLICATION_JSON_VALUE);
+
+
+        var requestBody = new UpdateSongAlbumRequestDto("Spice");
+
+        Exception ex = given(specification)
+                .contentType(MediaType.APPLICATION_JSON_VALUE)
+                .body(requestBody)
+                .when().patch("/songs/update-album/" + VALID_UUID)
+                .then().statusCode(HttpStatus.BAD_REQUEST.value())
+                .contentType(MediaType.APPLICATION_JSON_VALUE)
+                .extract().body().as(BadRequestException.class);
+
+        assertNotNull(ex);
+        assertEquals(GlobalMessages.RESOURCE_ALREADY_EXIST, ex.getMessage());
+    }
+
+    @Test
+    void updateSongAlbumIDNotFoundTest() {
+        var requestBody = new UpdateSongAlbumRequestDto("Something Kinda Funny");
+
+        Exception ex = given(specification)
+                .contentType(MediaType.APPLICATION_JSON_VALUE)
+                .body(requestBody)
+                .when().patch("/songs/update-album/" + INVALID_UUID)
                 .then().statusCode(HttpStatus.NOT_FOUND.value())
                 .contentType(MediaType.APPLICATION_JSON_VALUE)
                 .extract().body().as(ResourceNotFoundException.class);
