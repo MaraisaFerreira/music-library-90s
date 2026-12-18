@@ -2,6 +2,7 @@ package maraisaferreira.com.github.music_library_90s.unitTests.service;
 
 import maraisaferreira.com.github.music_library_90s.contants.GlobalMessages;
 import maraisaferreira.com.github.music_library_90s.dto.request.SaveNewSongRequestDto;
+import maraisaferreira.com.github.music_library_90s.dto.request.UpdateSongAlbumRequestDto;
 import maraisaferreira.com.github.music_library_90s.dto.request.UpdateSongNameRequestDto;
 import maraisaferreira.com.github.music_library_90s.dto.response.PageResponseDto;
 import maraisaferreira.com.github.music_library_90s.dto.response.SongResponseDto;
@@ -265,6 +266,83 @@ class SongServiceTest {
 
         Exception ex = assertThrows(BadRequestException.class, () -> {
             songService.updateSongName(id, updateDto);
+        });
+
+        assertNotNull(ex);
+        assertEquals(GlobalMessages.RESOURCE_ALREADY_EXIST, ex.getMessage());
+
+        verify(songRepository, times(1)).findById(any());
+        verify(songRepository, times(1))
+                .findByNameAndAlbum(any(), any());
+        verifyNoMoreInteractions(songRepository);
+
+    }
+
+    @Test
+    void updateSongAlbumTest() {
+        var updateDto = new UpdateSongAlbumRequestDto("Album 2");
+        Song saved = getSingleSong();
+        UUID id = UUID.fromString(UUID_STR);
+        saved.setId(id);
+
+        when(songRepository.findById(id))
+                .thenReturn(Optional.of(saved));
+
+        when(songRepository.findByNameAndAlbum(saved.getName(), updateDto.album()))
+                .thenReturn(Optional.empty());
+
+        SongResponseDto responseDto = songService.updateSongAlbum(id, updateDto);
+
+        assertNotNull(responseDto);
+        assertEquals(id, saved.getId());
+        assertEquals("Song", saved.getName());
+        assertEquals(1994, saved.getRelease_year());
+        assertEquals("Artist", saved.getArtist());
+        assertEquals("Album 2", saved.getAlbum());
+        assertEquals("https://youtu.be/video", saved.getVideoUrl());
+        assertEquals(2, saved.getTrack());
+
+        verify(songRepository, times(1)).findById(any());
+        verify(songRepository, times(1))
+                .findByNameAndAlbum(any(), any());
+
+    }
+
+    @Test
+    void updateSongAlbumIDNoFoundTest() {
+        var updateDto = new UpdateSongAlbumRequestDto("Album 2");
+        UUID id = UUID.fromString(UUID_STR);
+
+        when(songRepository.findById(id))
+                .thenReturn(Optional.empty());
+
+        Exception ex = assertThrows(ResourceNotFoundException.class, () -> {
+            songService.updateSongAlbum(id, updateDto);
+        });
+
+        assertNotNull(ex);
+        assertEquals(GlobalMessages.RESOURCE_NOT_FOUND + ": "
+                + id, ex.getMessage());
+        verify(songRepository, times(1)).findById(any());
+        verifyNoMoreInteractions(songRepository);
+
+    }
+
+    @Test
+    void updateSongInvalidAlbumTest() {
+        var updateDto = new UpdateSongAlbumRequestDto("Album 2");
+        Song saved = getSingleSong();
+        UUID id = UUID.fromString(UUID_STR);
+        saved.setId(id);
+
+        when(songRepository.findById(id))
+                .thenReturn(Optional.of(saved));
+
+        when(songRepository.findByNameAndAlbum(saved.getName(), updateDto.album()))
+                .thenThrow(new BadRequestException(GlobalMessages.RESOURCE_ALREADY_EXIST));
+
+        Exception ex = assertThrows(BadRequestException.class, () -> {
+            songService.updateSongAlbum(id, updateDto);
         });
 
         assertNotNull(ex);
