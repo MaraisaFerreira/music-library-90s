@@ -421,6 +421,46 @@ class SongControllerJsonResponseTest extends AbstractIntegrationTest {
         assertEquals(GlobalMessages.RESOURCE_NOT_FOUND + ": " + INVALID_UUID,
                 ex.getMessage());
     }
+
+    @Test
+    void updateSongTrackTest() {
+        var requestBody = new UpdateSongTrackRequestDto(1);
+
+        SongResponseDto responseDto = given(specification)
+                .contentType(MediaType.APPLICATION_JSON_VALUE)
+                .body(requestBody)
+                .when().patch("/songs/update-track/" + VALID_UUID)
+                .then().statusCode(HttpStatus.OK.value())
+                .contentType(MediaType.APPLICATION_JSON_VALUE)
+                .extract().body().as(SongResponseDto.class);
+
+        assertNotNull(responseDto);
+        assertNotNull(responseDto.id());
+        assertEquals("Viva Forever", responseDto.name());
+        assertEquals("Spice Girls", responseDto.artist());
+        assertEquals("Spiceworld", responseDto.album());
+        assertEquals("https://youtu.be/3wkuqRFXNvI?list=RDgJLIiF15wjQ", responseDto.videoUrl());
+        assertEquals(1997, responseDto.release());
+        assertEquals(1, responseDto.track());
+    }
+
+    @Test
+    void updateSongTrackIDNotFoundTest() {
+        var requestBody = new UpdateSongTrackRequestDto(1);
+
+        Exception ex = given(specification)
+                .contentType(MediaType.APPLICATION_JSON_VALUE)
+                .body(requestBody)
+                .when().patch("/songs/update-track/" + INVALID_UUID)
+                .then().statusCode(HttpStatus.NOT_FOUND.value())
+                .contentType(MediaType.APPLICATION_JSON_VALUE)
+                .extract().body().as(ResourceNotFoundException.class);
+
+        assertNotNull(ex);
+        assertEquals(GlobalMessages.RESOURCE_NOT_FOUND + ": " + INVALID_UUID,
+                ex.getMessage());
+    }
+
     @Test
     void deleteSongTest() {
 
