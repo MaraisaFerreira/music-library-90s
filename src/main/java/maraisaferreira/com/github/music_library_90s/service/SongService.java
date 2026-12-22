@@ -2,6 +2,7 @@ package maraisaferreira.com.github.music_library_90s.service;
 
 import maraisaferreira.com.github.music_library_90s.contants.GlobalMessages;
 import maraisaferreira.com.github.music_library_90s.dto.request.*;
+import maraisaferreira.com.github.music_library_90s.dto.response.CoverImgResponseDto;
 import maraisaferreira.com.github.music_library_90s.dto.response.LrclibResponseDto;
 import maraisaferreira.com.github.music_library_90s.dto.response.PageResponseDto;
 import maraisaferreira.com.github.music_library_90s.dto.response.SongResponseDto;
@@ -9,12 +10,19 @@ import maraisaferreira.com.github.music_library_90s.exceptions.BadRequestExcepti
 import maraisaferreira.com.github.music_library_90s.exceptions.ResourceNotFoundException;
 import maraisaferreira.com.github.music_library_90s.model.Song;
 import maraisaferreira.com.github.music_library_90s.repositories.SongRepository;
+import org.apache.logging.log4j.util.Strings;
+import org.jspecify.annotations.Nullable;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.client.RestClient;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -74,6 +82,12 @@ public class SongService {
 
         String lyric = getLyric(requestDto.name(), requestDto.artist(), requestDto.album());
 
+
+        CoverImgResponseDto coverArtDto = getCoverArt(
+                requestDto.name(), 
+                requestDto.album(), 
+                requestDto.artist());
+
         Song toSave = new Song(
                 requestDto.name(),
                 requestDto.releaseYear(),
@@ -84,6 +98,7 @@ public class SongService {
                 );
 
         toSave.setLyrics(lyric);
+        toSave.setCoverAlbumUrl(coverArtDto.coverImg());
 
         Song saved = songRepository.save(toSave);
         return new SongResponseDto(saved);
@@ -157,14 +172,15 @@ public class SongService {
         songRepository.delete(song);
     }
 
-    public String getLyric(String name, String artist, String album){
+    private String getLyric(String name, String artist, String album) {
+        RestClient client = RestClient.create("https://lrclib.net");
         int maxAttempts = 3;
         int attempts = 0;
 
         LrclibResponseDto lrclibResponseDto = null;
         while (attempts < maxAttempts){
             try {
-                lrclibResponseDto = restClient.get().uri(uriBuilder ->
+                lrclibResponseDto = client.get().uri(uriBuilder ->
                                 uriBuilder.path("/api/get")
                                         .queryParam("track_name", name.replace(" ", "+"))
                                         .queryParam("artist_name", artist.replace(" ", "+"))
@@ -182,6 +198,68 @@ public class SongService {
             }
         }
         return null;
+    }
+
+    private CoverImgResponseDto getCoverArt(String name, String album, String artist) {
+        CoverImgResponseDto coverImgDto;
+
+        coverImgDto = getImgURIFromSavedSongs(album, artist);
+        System.out.println("=========== coverImgDto = " + coverImgDto);
+        if (coverImgDto != null) return coverImgDto;
+
+
+        coverImgDto = getImgFromDeezer(name, artist);
+        System.out.println("=========== coverImgDto = " + coverImgDto);
+        if (coverImgDto != null) return coverImgDto;
+
+        List<Song> sameAlbum = songRepository.findSongByAlbumAndArtist(album, artist, PageRequest.of(0, 20))
+                .getContent();
+
+        for (Song song : sameAlbum) {
+            coverImgDto = getImgFromDeezer(song.getName(), song.getArtist());
+            if (coverImgDto != null) break;
+        }
+
+        return coverImgDto;
+    }
+
+    private CoverImgResponseDto getImgFromDeezer(String name, String artist) {
+        RestClient client = RestClient.create("https://api.deezer.com/search");
+
+        String json = client.get().uri(uriBuilder -> uriBuilder
+                        .queryParam("q", String.format("track:\"%s\" artist:\"%s\"", name, artist))
+                        .queryParam("limit", 1)
+                        .build()
+                )
+                .retrieve().body(String.class);
+
+        JsonNode node = new ObjectMapper().readTree(json)
+                .path("data").path(0);
+
+        String artistURI = node.path("artist").path("picture_xl").asString();
+        String coverURI = node.path("album").path("cover_xl").asString();
+
+        if (Strings.isNotBlank(artistURI) && Strings.isNotBlank(coverURI)) {
+            return new CoverImgResponseDto(artistURI, coverURI);
+        }
+
+        return null;
+    }
+
+    private CoverImgResponseDto getImgURIFromSavedSongs(String album, String artist) {
+        List<Song> savedSongList = songRepository.findSongByAlbumAndArtist(
+                        album, artist, PageRequest.of(0, 10))
+                .getContent();
+
+        CoverImgResponseDto coverImgDto = null;
+        for (Song song : savedSongList) {
+            if (Strings.isNotBlank(song.getCoverAlbumUrl())) {
+                coverImgDto = new CoverImgResponseDto(null, song.getCoverAlbumUrl());
+                break;
+            }
+        }
+
+        return coverImgDto;
     }
 
     private void validateUpdate(UUID id, String name, String album) {
