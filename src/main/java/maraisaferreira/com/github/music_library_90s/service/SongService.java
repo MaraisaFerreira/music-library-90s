@@ -11,7 +11,6 @@ import maraisaferreira.com.github.music_library_90s.exceptions.ResourceNotFoundE
 import maraisaferreira.com.github.music_library_90s.model.Song;
 import maraisaferreira.com.github.music_library_90s.repositories.SongRepository;
 import org.apache.logging.log4j.util.Strings;
-import org.jspecify.annotations.Nullable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -21,7 +20,6 @@ import org.springframework.web.client.RestClient;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -83,7 +81,7 @@ public class SongService {
         String lyric = getLyric(requestDto.name(), requestDto.artist(), requestDto.album());
 
 
-        CoverImgResponseDto coverArtDto = getCoverArt(
+        CoverImgResponseDto coverArtDto = getImgURIs(
                 requestDto.name(), 
                 requestDto.album(), 
                 requestDto.artist());
@@ -200,30 +198,27 @@ public class SongService {
         return null;
     }
 
-    private CoverImgResponseDto getCoverArt(String name, String album, String artist) {
+    private CoverImgResponseDto getImgURIs(String name, String album, String artist) {
         CoverImgResponseDto coverImgDto;
 
-        coverImgDto = getImgURIFromSavedSongs(album, artist);
-        System.out.println("=========== coverImgDto = " + coverImgDto);
+        coverImgDto = getImgURIsFromSavedSongs(album, artist);
         if (coverImgDto != null) return coverImgDto;
 
-
-        coverImgDto = getImgFromDeezer(name, artist);
-        System.out.println("=========== coverImgDto = " + coverImgDto);
+        coverImgDto = getImgURIsFromDeezer(name, artist);
         if (coverImgDto != null) return coverImgDto;
 
         List<Song> sameAlbum = songRepository.findSongByAlbumAndArtist(album, artist, PageRequest.of(0, 20))
                 .getContent();
 
         for (Song song : sameAlbum) {
-            coverImgDto = getImgFromDeezer(song.getName(), song.getArtist());
+            coverImgDto = getImgURIsFromDeezer(song.getName(), song.getArtist());
             if (coverImgDto != null) break;
         }
 
         return coverImgDto;
     }
 
-    private CoverImgResponseDto getImgFromDeezer(String name, String artist) {
+    private CoverImgResponseDto getImgURIsFromDeezer(String name, String artist) {
         RestClient client = RestClient.create("https://api.deezer.com/search");
 
         String json = client.get().uri(uriBuilder -> uriBuilder
@@ -246,7 +241,7 @@ public class SongService {
         return null;
     }
 
-    private CoverImgResponseDto getImgURIFromSavedSongs(String album, String artist) {
+    private CoverImgResponseDto getImgURIsFromSavedSongs(String album, String artist) {
         List<Song> savedSongList = songRepository.findSongByAlbumAndArtist(
                         album, artist, PageRequest.of(0, 10))
                 .getContent();
