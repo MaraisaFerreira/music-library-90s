@@ -6,6 +6,10 @@ import jakarta.validation.constraints.Min;
 import lombok.*;
 import maraisaferreira.com.github.music_library_90s.contants.GlobalMessages;
 import maraisaferreira.com.github.music_library_90s.contants.IntConstantValues;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
+
+import java.util.Set;
 
 @NoArgsConstructor
 @AllArgsConstructor
@@ -17,7 +21,7 @@ import maraisaferreira.com.github.music_library_90s.contants.IntConstantValues;
         name = "albums",
         uniqueConstraints = @UniqueConstraint(
                 name = "unique_name_and_artist",
-                columnNames = { "name", "artist"}
+                columnNames = { "name", "artist_id"}
         )
 )
 public class Album {
@@ -38,5 +42,9 @@ public class Album {
 
     @ManyToOne
     @JoinColumn(name = "artist_id")
+    @OnDelete(action = OnDeleteAction.CASCADE)
     private Artist artist;
+
+    @OneToMany(mappedBy = "album")
+    private Set<Song> songs;
 }

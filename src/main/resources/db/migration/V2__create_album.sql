@@ -7,7 +7,7 @@ create table albums
     artist_id bigint       not null,
 
     constraint fk_artist
-        foreign key (artist_id) references artists (id),
+        foreign key (artist_id) references artists (id) on delete cascade,
 
     constraint unique_name_and_artist
         unique (name, artist_id),

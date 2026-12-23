@@ -8,7 +8,7 @@ create table songs
     album_id     bigint       not null,
 
     constraint fk_album_id
-        FOREIGN KEY (album_id) references albums (id),
+        FOREIGN KEY (album_id) references albums (id) on delete cascade,
 
     constraint ch_track_valid
         check (track_number between 0 and 100),
