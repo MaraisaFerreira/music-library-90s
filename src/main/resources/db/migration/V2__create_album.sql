@@ -3,7 +3,7 @@ create table albums
     id        bigint primary key generated always as identity,
     name      varchar(100) not null,
     release_year integer not null,
-    cover_url varchar(500) not null unique,
+    cover_url varchar(500) not null,
     artist_id bigint       not null,
 
     constraint fk_artist

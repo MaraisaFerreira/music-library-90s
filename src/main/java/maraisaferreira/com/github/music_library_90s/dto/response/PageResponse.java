@@ -10,7 +10,7 @@ public record PageResponse<T>(
         Integer page,
         Integer size,
         Long totalElements,
-        Integer totalPage,
+        Integer totalPages,
         Boolean isFirst,
         Boolean isLast
 ) {

@@ -37,7 +37,7 @@ public class Album {
     @Column(nullable = false)
     private Integer releaseYear;
 
-    @Column(nullable = false, unique = true)
+    @Column(nullable = false)
     private String coverUrl;
 
     @ManyToOne

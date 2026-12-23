@@ -1,6 +1,8 @@
 package maraisaferreira.com.github.music_library_90s.controller;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import maraisaferreira.com.github.music_library_90s.dto.request.artist.UpdateArtistRequestDto;
 import maraisaferreira.com.github.music_library_90s.dto.response.ArtistResponseDto;
 import maraisaferreira.com.github.music_library_90s.dto.response.PageResponse;
 import maraisaferreira.com.github.music_library_90s.service.ArtistService;
@@ -23,6 +25,11 @@ public class ArtistController {
         return ResponseEntity.ok(artistService.findAllArtists(pageable));
     }
 
+    @GetMapping("/{id}")
+    public ResponseEntity<ArtistResponseDto> findArtistById(@PathVariable Long id){
+        return ResponseEntity.ok(artistService.findArtistById(id));
+    }
+
     @GetMapping("/search/by-name")
     public ResponseEntity<ArtistResponseDto> findArtistByName(
             @RequestParam("name") String name
@@ -30,9 +37,17 @@ public class ArtistController {
         return ResponseEntity.ok(artistService.findByArtistName(name));
     }
 
-    @DeleteMapping("/delete/{name}")
-    public ResponseEntity<Void> deleteArtistByName(@PathVariable String name){
-        artistService.deleteArtistByName(name);
+    @PatchMapping("/update/{id}")
+    public ResponseEntity<ArtistResponseDto> updateArtist(
+            @PathVariable Long id,
+            @Valid @RequestBody UpdateArtistRequestDto requestDto
+    ) {
+        return ResponseEntity.ok(artistService.updateArtist(id, requestDto));
+    }
+
+    @DeleteMapping("/delete/{id}")
+    public ResponseEntity<Void> deleteArtistByName(@PathVariable Long id){
+        artistService.deleteArtistById(id);
         return ResponseEntity.noContent().build();
     }
 }
