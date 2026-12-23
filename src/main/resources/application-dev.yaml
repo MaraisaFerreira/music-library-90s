@@ -16,6 +16,7 @@ spring:
         format_sql: true
   flyway:
     clean-disabled: false
+    locations: classpath:db/migration,classpath:db/dev-migration
 
 logging:
   level:

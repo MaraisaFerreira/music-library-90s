@@ -8,12 +8,11 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.Optional;
 import java.util.UUID;
 
-public interface SongRepository extends JpaRepository<Song, UUID> {
-    boolean existsByNameAndAlbum(String name, String album);
+public interface SongRepository extends JpaRepository<Song, Long> {
+    boolean existsByTrackAndAlbumName(String track, String album);
 
-    Page<Song> findSongByArtist(String artist, Pageable pageable);
-    Page<Song> findSongByAlbum(String album, Pageable pageable);
-    Page<Song> findSongByAlbumAndArtist(String album, String artist, Pageable pageable);
+    Page<Song> findSongByAlbumId(Long id, Pageable pageable);
+
     Optional<Song> findByVideoUrl(String url);
-    Optional<Song> findByNameAndAlbum(String name, String album);
+
 }
